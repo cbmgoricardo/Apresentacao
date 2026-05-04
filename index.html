@@ -1,0 +1,2481 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Apresentação - Comitê de Manejo do Fogo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+      rel="stylesheet"
+    />
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              petroleo: "#004050",
+              laranja: "#CC5500",
+              oliva: "#6B8E23",
+              gelo: "#F0F4F8",
+            },
+            fontFamily: {
+              sans: ["Inter", "sans-serif"],
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap");
+
+      body {
+        background-color: #f0f4f8; /* Branco Gelo/Cinza */
+        color: #004050; /* petroleo */
+        overflow: hidden;
+        font-family: "Inter", sans-serif;
+        margin: 0;
+        user-select: none;
+      }
+
+      #progress-bar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 8px;
+        background-color: #cc5500;
+        width: 0%;
+        transition: width 0.5s ease-out;
+        z-index: 100;
+      }
+
+      .slide {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        opacity: 0;
+        transform: translateX(100px);
+        transition: all 0.7s cubic-bezier(0.25, 0.8, 0.25, 1);
+        pointer-events: none;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        padding: 0;
+        overflow: hidden;
+        box-sizing: border-box;
+        background-color: #f0f4f8;
+      }
+
+      .slide.active {
+        opacity: 1;
+        transform: translateX(0);
+        pointer-events: auto;
+      }
+
+      .slide.prev {
+        transform: translateX(-100px);
+        opacity: 0;
+      }
+
+      .controls {
+        position: fixed;
+        bottom: 3rem;
+        right: 3rem;
+        z-index: 100;
+        display: flex;
+        gap: 1rem;
+      }
+
+      .btn {
+        background-color: rgba(0, 64, 80, 0.8);
+        backdrop-filter: blur(4px);
+        color: #fff;
+        border: none;
+        padding: 1rem 1.5rem;
+        border-radius: 50px;
+        cursor: pointer;
+        font-size: 1.1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        transition: all 0.2s;
+      }
+
+      .btn:hover {
+        background-color: #002b36;
+        transform: translateY(-2px);
+      }
+
+      .title {
+        font-size: 4vw;
+        font-weight: 800;
+        color: #004050;
+        line-height: 1.1;
+        max-width: 1200px;
+      }
+
+      .subtitle {
+        font-size: 2vw;
+        color: #6b8e23;
+        margin-top: 1rem;
+        font-weight: 400;
+      }
+
+      .card {
+        background: white;
+        border-radius: 16px;
+        padding: 2.5rem;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05);
+        border-top: 6px solid #cc5500;
+        margin-top: 2rem;
+        font-size: 1.5vw;
+      }
+
+      .grid-cards {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 2rem;
+        margin-top: 3rem;
+      }
+
+      .grid-card {
+        background: white;
+        padding: 2rem;
+        border-radius: 12px;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+        border-left: 4px solid #004050;
+      }
+
+      .grid-card i {
+        font-size: 2.5rem;
+        color: #cc5500;
+        margin-bottom: 1.5rem;
+      }
+
+      .grid-card h3 {
+        font-size: 1.8vw;
+        font-weight: 600;
+        margin-bottom: 1rem;
+      }
+
+      .grid-card p {
+        font-size: 1.4vw;
+        color: #475569;
+        line-height: 1.5;
+      }
+
+      .org-chart {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin-top: 1rem;
+        gap: 0.5rem;
+      }
+
+      .org-row {
+        display: flex;
+        gap: 1.5rem;
+        justify-content: center;
+      }
+
+      .org-box {
+        padding: 0.8rem 1.5rem;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 1.2vw;
+        color: white;
+        text-align: center;
+        min-width: 240px;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+      }
+
+      .org-box span {
+        font-size: 0.9vw !important; /* override tailwind classes */
+      }
+
+      .bg-main {
+        background-color: #004050;
+      }
+      .bg-sec {
+        background-color: #cc5500;
+      }
+      .bg-tech {
+        background-color: #6b8e23;
+      }
+
+      .line-v {
+        width: 4px;
+        height: 16px;
+        background-color: #cbd5e1;
+        margin: 0 auto;
+      }
+
+      @keyframes slideInUp {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .org-anim-1,
+      .org-anim-2,
+      .org-anim-3,
+      .org-anim-4 {
+        opacity: 0;
+      }
+
+      .slide.active .org-anim-1 {
+        animation: slideInUp 0.5s ease forwards 0.2s;
+      }
+      .slide.active .org-anim-2 {
+        animation: slideInUp 0.5s ease forwards 0.5s;
+      }
+      .slide.active .org-anim-3 {
+        animation: slideInUp 0.5s ease forwards 0.8s;
+      }
+      .slide.active .org-anim-4 {
+        animation: slideInUp 0.5s ease forwards 1.1s;
+      }
+
+      .roadmap-table {
+        width: 100%;
+        margin-top: 2rem;
+        border-collapse: collapse;
+        font-size: 1.4vw;
+      }
+
+      .roadmap-table th,
+      .roadmap-table td {
+        padding: 1.5rem;
+        text-align: left;
+        border-bottom: 1px solid #e2e8f0;
+      }
+
+      .roadmap-table th {
+        background-color: #004050;
+        color: white;
+        font-weight: 600;
+      }
+
+      .roadmap-table tr:nth-child(even) {
+        background-color: white;
+      }
+
+      .highlights {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+        margin-top: 2rem;
+      }
+
+      .highlight-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 1.5rem;
+        font-size: 1.6vw;
+      }
+
+      .highlight-item i {
+        color: #6b8e23;
+        font-size: 2.5rem;
+        margin-top: 0.2rem;
+      }
+
+      /* Animations for Slide 01 */
+      .slide.active .slide-title,
+      .slide.active .slide-subtitle {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .show-card {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+
+      /* Slide Capa Animations */
+      .slide.active .bg-zoom-anim {
+        transform: scale(1) !important;
+      }
+      .slide.active .title-anim {
+        opacity: 1 !important;
+        transform: translateY(0) !important;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="fixed top-4 right-4 z-[110]">
+      <select
+        id="slide-selector"
+        class="bg-petroleo/20 backdrop-blur-md text-petroleo text-xs font-semibold border-none rounded-lg px-3 py-2 outline-none cursor-pointer hover:bg-white/40 transition-all shadow-sm"
+      >
+        <option value="0">Capa</option>
+        <option value="1">Cenário</option>
+        <option value="4">Estrutura</option>
+        <option value="5">Núcleos</option>
+        <option value="7">Benefícios A/B/C</option>
+        <option value="10">CIMAN</option>
+        <option value="11">Roadmap</option>
+        <option value="19">Conclusão</option>
+      </select>
+    </nav>
+    <div id="progress-bar"></div>
+
+    <div class="controls">
+      <button class="btn" id="prev-btn" title="Anterior">
+        <i class="fa-solid fa-arrow-left"></i>
+      </button>
+      <button class="btn" id="next-btn" title="Próximo">
+        <i class="fa-solid fa-arrow-right"></i>
+      </button>
+    </div>
+
+    <div id="presentation">
+      <!-- Slide 1: Capa -->
+      <div
+        class="slide flex flex-col justify-center items-center w-full h-full overflow-hidden"
+        id="slide-capa"
+        style="padding: 0"
+      >
+        <!-- Background Image with Zoom Animation -->
+        <div
+          class="absolute inset-0 bg-cover bg-center z-0 scale-110 transition-transform ease-out bg-zoom-anim origin-center"
+          style="
+            background-image: url(&quot;https://correiodoestado.com.br/mix/wp-content/uploads/2025/12/tendencias-agronegocio-capa-1.jpg&quot;);
+            transition-duration: 12s;
+          "
+        ></div>
+
+        <!-- Gradient Overlay -->
+        <div
+          class="absolute inset-0 bg-gradient-to-t from-petroleo/90 via-petroleo/50 to-petroleo/20 z-10"
+        ></div>
+
+        <!-- Content -->
+        <div
+          class="relative z-20 flex flex-col items-center w-full h-full p-12 max-w-6xl mx-auto text-center justify-center"
+        >
+          <div class="flex items-center gap-8 mb-8">
+            <div
+              class="w-24 h-24 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center text-white shadow-lg border border-white/20 text-4xl"
+            >
+              <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <div
+              class="w-24 h-24 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center text-white shadow-lg border border-white/20 text-4xl"
+            >
+              <i class="fa-solid fa-building-columns"></i>
+            </div>
+          </div>
+
+          <h1
+            class="text-4xl md:text-5xl lg:text-[4rem] font-extrabold tracking-tight text-white leading-tight drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)] mb-6 opacity-0 translate-y-8 transition-all duration-1000 ease-out title-anim"
+          >
+            Comitê Municipal de Manejo Integrado do Fogo
+          </h1>
+          <h2
+            class="text-xl md:text-3xl text-slate-100 font-semibold drop-shadow-[0_1.2px_1.2px_rgba(0,0,0,0.8)] opacity-0 translate-y-8 transition-all duration-1000 ease-out title-anim"
+            style="transition-delay: 300ms"
+          >
+            Rio Verde - GO •
+            <span style="color: #ff8c00"
+              >Programa Produtor Parceiro do Fogo Zero</span
+            >
+          </h2>
+        </div>
+
+        <!-- Date Badge inside the slide content but placed at the bottom -->
+        <div
+          class="relative z-20 mt-auto mb-12 opacity-0 translate-y-8 transition-all duration-1000 ease-out title-anim"
+          style="transition-delay: 600ms"
+        >
+          <div
+            class="flex items-center gap-3 border border-white/20 bg-white/10 backdrop-blur-md rounded-full px-4 py-1 text-white text-xl font-medium shadow-lg"
+          >
+            <i
+              class="fa-regular fa-calendar-check text-2xl"
+              style="color: #ff8c00"
+            ></i>
+            Maio de 2026
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 00: Cenário Atual (Index 1) -->
+      <div
+        class="slide bg-slate-100 w-full h-full"
+        id="slide-cenario"
+        style="padding: 2rem 0; overflow: hidden"
+      >
+        <div
+          class="relative z-10 w-full max-w-7xl mx-auto h-full flex flex-col justify-center px-8 lg:px-12"
+        >
+          <!-- Title and Subtitle -->
+          <div class="mb-8 text-center flex flex-col items-center">
+            <h1
+              class="text-3xl lg:text-4xl xl:text-[2.6rem] font-800 text-petroleo leading-tight drop-shadow-sm max-w-[90%] transition-all duration-700 ease-out translate-y-4 opacity-0 slide-title"
+            >
+              Rio Verde: Uma Estrutura Pronta para a Integração
+            </h1>
+            <h2
+              class="text-lg lg:text-xl text-oliva mt-3 font-semibold leading-relaxed max-w-[85%] transition-all duration-700 ease-out translate-y-4 opacity-0 slide-subtitle"
+              style="transition-delay: 200ms"
+            >
+              Iniciativas consolidadas que serão potencializadas pela gestão
+              unificada do Comitê MIF.
+            </h2>
+          </div>
+
+          <!-- Cards Grid -->
+          <div
+            class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-6 mt-4"
+          >
+            <!-- Card 1 -->
+            <div
+              class="cenario-card bg-white p-5 lg:p-6 rounded-xl border-l-[4px] border-petroleo shadow-md relative group h-full flex flex-col transition-all duration-500 ease-out opacity-0 translate-y-4"
+            >
+              <div class="flex items-center gap-4 mb-3">
+                <div
+                  class="w-10 h-10 rounded-full bg-slate-100 text-petroleo flex items-center justify-center shadow-sm shrink-0"
+                >
+                  <i
+                    data-lucide="flame-kindling"
+                    class="h-5 w-5"
+                    stroke-width="2"
+                  ></i>
+                </div>
+                <h3
+                  class="text-[1.15rem] lg:text-xl font-bold text-petroleo leading-tight"
+                >
+                  Plano de Enfrentamento
+                </h3>
+              </div>
+              <p
+                class="text-slate-600 text-sm lg:text-[0.95rem] leading-relaxed"
+              >
+                Fomento municipal para contratação de brigadistas e locação de
+                caminhões-tanque.
+              </p>
+            </div>
+
+            <!-- Card 2 -->
+            <div
+              class="cenario-card bg-white p-5 lg:p-6 rounded-xl border-l-[4px] border-petroleo shadow-md relative group h-full flex flex-col transition-all duration-500 ease-out opacity-0 translate-y-4"
+            >
+              <div class="flex items-center gap-4 mb-3">
+                <div
+                  class="w-10 h-10 rounded-full bg-slate-100 text-petroleo flex items-center justify-center shadow-sm shrink-0"
+                >
+                  <i
+                    data-lucide="activity"
+                    class="h-5 w-5"
+                    stroke-width="2"
+                  ></i>
+                </div>
+                <h3
+                  class="text-[1.15rem] lg:text-xl font-bold text-petroleo leading-tight"
+                >
+                  Monitoramento CEAGRE
+                </h3>
+              </div>
+              <p
+                class="text-slate-600 text-sm lg:text-[0.95rem] leading-relaxed"
+              >
+                Sala de inteligência dedicada ao rastreamento georreferenciado
+                de focos de calor.
+              </p>
+            </div>
+
+            <!-- Card 3 -->
+            <div
+              class="cenario-card bg-white p-5 lg:p-6 rounded-xl border-l-[4px] border-petroleo shadow-md relative group h-full flex flex-col transition-all duration-500 ease-out opacity-0 translate-y-4"
+            >
+              <div class="flex items-center gap-4 mb-3">
+                <div
+                  class="w-10 h-10 rounded-full bg-slate-100 text-petroleo flex items-center justify-center shadow-sm shrink-0"
+                >
+                  <i data-lucide="users" class="h-5 w-5" stroke-width="2"></i>
+                </div>
+                <h3
+                  class="text-[1.15rem] lg:text-xl font-bold text-petroleo leading-tight"
+                >
+                  Sala do Agro
+                </h3>
+              </div>
+              <p
+                class="text-slate-600 text-sm lg:text-[0.95rem] leading-relaxed"
+              >
+                Canal de contato direto e articulação estratégica com os
+                produtores rurais.
+              </p>
+            </div>
+
+            <!-- Card 4 -->
+            <div
+              class="cenario-card bg-white p-5 lg:p-6 rounded-xl border-l-[4px] border-petroleo shadow-md relative group h-full flex flex-col transition-all duration-500 ease-out opacity-0 translate-y-4"
+            >
+              <div class="flex items-center gap-4 mb-3">
+                <div
+                  class="w-10 h-10 rounded-full bg-slate-100 text-petroleo flex items-center justify-center shadow-sm shrink-0"
+                >
+                  <i data-lucide="truck" class="h-5 w-5" stroke-width="2"></i>
+                </div>
+                <h3
+                  class="text-[1.15rem] lg:text-xl font-bold text-petroleo leading-tight"
+                >
+                  Infraestrutura Rural
+                </h3>
+              </div>
+              <p
+                class="text-slate-600 text-sm lg:text-[0.95rem] leading-relaxed"
+              >
+                Secretaria específica para suporte logístico e demandas do setor
+                produtivo.
+              </p>
+            </div>
+
+            <!-- Card 5 -->
+            <div
+              class="cenario-card bg-white p-5 lg:p-6 rounded-xl border-l-[4px] border-petroleo shadow-md relative group h-full flex flex-col transition-all duration-500 ease-out opacity-0 translate-y-4"
+            >
+              <div class="flex items-center gap-4 mb-3">
+                <div
+                  class="w-10 h-10 rounded-full bg-slate-100 text-petroleo flex items-center justify-center shadow-sm shrink-0"
+                >
+                  <i
+                    data-lucide="banknote"
+                    class="h-5 w-5"
+                    stroke-width="2"
+                  ></i>
+                </div>
+                <h3
+                  class="text-[1.15rem] lg:text-xl font-bold text-petroleo leading-tight"
+                >
+                  Sindicato Rural
+                </h3>
+              </div>
+              <p
+                class="text-slate-600 text-sm lg:text-[0.95rem] leading-relaxed"
+              >
+                Alinhamento estratégico para o fortalecimento do fomento e
+                atendimento no campo.
+              </p>
+            </div>
+
+            <!-- Card 6 -->
+            <div
+              class="cenario-card bg-white p-5 lg:p-6 rounded-xl border-l-[4px] border-petroleo shadow-md relative group h-full flex flex-col transition-all duration-500 ease-out opacity-0 translate-y-4"
+            >
+              <div class="flex items-center gap-4 mb-3">
+                <div
+                  class="w-10 h-10 rounded-full bg-slate-100 text-petroleo flex items-center justify-center shadow-sm shrink-0"
+                >
+                  <i
+                    data-lucide="shield-check"
+                    class="h-5 w-5"
+                    stroke-width="2"
+                  ></i>
+                </div>
+                <h3
+                  class="text-[1.15rem] lg:text-xl font-bold text-petroleo leading-tight"
+                >
+                  Expertise do CBMGO
+                </h3>
+              </div>
+              <p
+                class="text-slate-600 text-sm lg:text-[0.95rem] leading-relaxed"
+              >
+                Campanhas educativas e operações de resposta coordenadas pelo
+                Corpo de Bombeiros.
+              </p>
+            </div>
+          </div>
+
+          <!-- Footer Call to Action -->
+          <div
+            class="mt-8 text-center transition-all duration-500 ease-out opacity-0 translate-y-4 cenario-footer"
+          >
+            <div
+              class="inline-block bg-petroleo px-8 py-3 rounded-full shadow-sm"
+            >
+              <p class="text-white font-semibold text-lg lg:text-xl">
+                O Comitê MIF integra estas forças para uma resposta municipal
+                coordenada e eficiente
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 01: Importância e Justificativa (New Slide 2) -->
+      <div
+        class="slide bg-slate-50 w-full h-full"
+        id="slide-justificativa"
+        style="padding: 2rem 0; overflow: hidden"
+      >
+        <!-- Background Image -->
+        <div
+          class="absolute inset-0 bg-cover bg-right-bottom opacity-10 pointer-events-none mix-blend-multiply"
+          style="
+            background-image: url(&quot;https://images.unsplash.com/photo-1592982537447-6f23f545161c?auto=format&fit=crop&w=2000&q=80&quot;);
+          "
+        ></div>
+        <div
+          class="absolute inset-0 bg-gradient-to-r from-slate-50 via-slate-50/90 to-transparent pointer-events-none z-0"
+        ></div>
+
+        <div
+          class="relative z-10 w-full max-w-7xl mx-auto h-full flex flex-col justify-center px-8 lg:px-12"
+        >
+          <div class="mb-8">
+            <h1
+              class="text-3xl lg:text-4xl xl:text-[2.6rem] font-800 text-petroleo leading-tight drop-shadow-sm max-w-[90%] transition-all duration-700 ease-out translate-y-4 opacity-0 slide-title"
+            >
+              Instituição do Comitê Municipal de Manejo Integrado do Fogo Rural
+              de Rio Verde
+            </h1>
+            <h2
+              class="text-lg lg:text-xl text-oliva mt-3 font-semibold leading-relaxed max-w-[85%] transition-all duration-700 ease-out translate-y-4 opacity-0 slide-subtitle"
+              style="transition-delay: 200ms"
+            >
+              Alinhamento Estratégico com a Política Nacional (Lei nº
+              14.944/2024) e o Sistema Municipal de Defesa Civil (Lei nº
+              7.795/2025).
+            </h2>
+          </div>
+
+          <div
+            class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-6"
+          >
+            <!-- Pillar 1 -->
+            <div
+              class="just-card bg-white p-5 lg:p-6 rounded-xl border-t-[5px] border-laranja shadow-md relative overflow-hidden group h-full flex flex-col transition-all duration-500 ease-out opacity-0 translate-y-4"
+            >
+              <i
+                class="fa-solid fa-shield-halved absolute text-[6rem] text-slate-50 -right-2 -bottom-2 z-0 group-hover:scale-110 transition-transform duration-500"
+              ></i>
+              <div class="relative z-10 flex-grow">
+                <div class="flex items-center gap-4 mb-3">
+                  <div
+                    class="w-10 h-10 rounded-full bg-slate-50 border border-slate-100 text-laranja flex items-center justify-center text-lg shadow-sm shrink-0"
+                  >
+                    <i class="fa-solid fa-shield-halved"></i>
+                  </div>
+                  <h3
+                    class="text-[1.15rem] lg:text-xl font-bold text-petroleo leading-tight"
+                  >
+                    Proteção do<br />Patrimônio
+                  </h3>
+                </div>
+                <p
+                  class="text-slate-600 text-sm lg:text-[0.95rem] leading-relaxed"
+                >
+                  Garantir a relevância econômica e social da produção de Rio
+                  Verde contra a recorrência de incêndios.
+                </p>
+              </div>
+            </div>
+            <!-- Pillar 2 -->
+            <div
+              class="just-card bg-white p-5 lg:p-6 rounded-xl border-t-[5px] border-laranja shadow-md relative overflow-hidden group h-full flex flex-col transition-all duration-500 ease-out opacity-0 translate-y-4"
+            >
+              <i
+                class="fa-regular fa-clock absolute text-[6rem] text-slate-50 -right-2 -bottom-2 z-0 group-hover:scale-110 transition-transform duration-500"
+              ></i>
+              <div class="relative z-10 flex-grow">
+                <div class="flex items-center gap-4 mb-3">
+                  <div
+                    class="w-10 h-10 rounded-full bg-slate-50 border border-slate-100 text-laranja flex items-center justify-center text-lg shadow-sm shrink-0"
+                  >
+                    <i class="fa-regular fa-clock"></i>
+                  </div>
+                  <h3
+                    class="text-[1.15rem] lg:text-xl font-bold text-petroleo leading-tight"
+                  >
+                    Redução do<br />Tempo-Resposta
+                  </h3>
+                </div>
+                <p
+                  class="text-slate-600 text-sm lg:text-[0.95rem] leading-relaxed"
+                >
+                  Superar o desafio das grandes distâncias entre propriedades
+                  rurais e as unidades operacionais do CBMGO.
+                </p>
+              </div>
+            </div>
+            <!-- Pillar 3 -->
+            <div
+              class="just-card bg-white p-5 lg:p-6 rounded-xl border-t-[5px] border-laranja shadow-md relative overflow-hidden group h-full flex flex-col transition-all duration-500 ease-out opacity-0 translate-y-4"
+            >
+              <i
+                class="fa-solid fa-network-wired absolute text-[6rem] text-slate-50 -right-2 -bottom-2 z-0 group-hover:scale-110 transition-transform duration-500"
+              ></i>
+              <div class="relative z-10 flex-grow">
+                <div class="flex items-center gap-4 mb-3">
+                  <div
+                    class="w-10 h-10 rounded-full bg-slate-50 border border-slate-100 text-laranja flex items-center justify-center text-lg shadow-sm shrink-0"
+                  >
+                    <i class="fa-solid fa-network-wired"></i>
+                  </div>
+                  <h3
+                    class="text-[1.15rem] lg:text-xl font-bold text-petroleo leading-tight"
+                  >
+                    Rede Permanente<br />de Colaboração
+                  </h3>
+                </div>
+                <p
+                  class="text-slate-600 text-sm lg:text-[0.95rem] leading-relaxed"
+                >
+                  Integração entre produtores, órgãos públicos, concessionárias
+                  e comunidades rurais locais.
+                </p>
+              </div>
+            </div>
+            <!-- Pillar 4 -->
+            <div
+              class="just-card bg-white p-5 lg:p-6 rounded-xl border-t-[5px] border-laranja shadow-md relative overflow-hidden group h-full flex flex-col transition-all duration-500 ease-out opacity-0 translate-y-4"
+            >
+              <i
+                class="fa-solid fa-scale-balanced absolute text-[6rem] text-slate-50 -right-2 -bottom-2 z-0 group-hover:scale-110 transition-transform duration-500"
+              ></i>
+              <div class="relative z-10 flex-grow">
+                <div class="flex items-center gap-4 mb-3">
+                  <div
+                    class="w-10 h-10 rounded-full bg-slate-50 border border-slate-100 text-laranja flex items-center justify-center text-lg shadow-sm shrink-0"
+                  >
+                    <i class="fa-solid fa-scale-balanced"></i>
+                  </div>
+                  <h3
+                    class="text-[1.15rem] lg:text-xl font-bold text-petroleo leading-tight"
+                  >
+                    Segurança<br />Jurídica
+                  </h3>
+                </div>
+                <p
+                  class="text-slate-600 text-sm lg:text-[0.95rem] leading-relaxed"
+                >
+                  Implementação de diretrizes federais e estaduais para
+                  mitigação efetiva de danos ambientais e materiais.
+                </p>
+              </div>
+            </div>
+            <!-- Pillar 5 (NEW) -->
+            <div
+              class="just-card bg-white p-5 lg:p-6 rounded-xl border-t-[5px] border-laranja shadow-md relative overflow-hidden group h-full flex flex-col transition-all duration-500 ease-out opacity-0 translate-y-4"
+            >
+              <i
+                data-lucide="layout-dashboard"
+                class="absolute h-[6rem] w-[6rem] text-slate-50 -right-2 -bottom-2 z-0 group-hover:scale-110 transition-transform duration-500"
+                stroke-width="1.5"
+              ></i>
+              <div class="relative z-10 flex-grow">
+                <div class="flex items-center gap-4 mb-3">
+                  <div
+                    class="w-10 h-10 rounded-full bg-slate-50 border border-slate-100 text-laranja flex items-center justify-center shadow-sm shrink-0"
+                  >
+                    <i
+                      data-lucide="layout-dashboard"
+                      class="h-4 w-4 lg:h-5 lg:w-5"
+                      stroke-width="2"
+                    ></i>
+                  </div>
+                  <h3
+                    class="text-[1.15rem] lg:text-xl font-bold text-petroleo leading-tight"
+                  >
+                    Planejamento<br />Integrado
+                  </h3>
+                </div>
+                <p
+                  class="text-slate-600 text-sm lg:text-[0.95rem] leading-relaxed"
+                >
+                  Coordenação estratégica de ações voltadas à prevenção,
+                  mitigação, monitoramento e resposta rápida a incêndios rurais.
+                </p>
+              </div>
+            </div>
+            <!-- Pillar 6 (NEW) -->
+            <div
+              class="just-card bg-white p-5 lg:p-6 rounded-xl border-t-[5px] border-laranja shadow-md relative overflow-hidden group h-full flex flex-col transition-all duration-500 ease-out opacity-0 translate-y-4"
+            >
+              <i
+                data-lucide="map-pin"
+                class="absolute h-[6rem] w-[6rem] text-slate-50 -right-2 -bottom-2 z-0 group-hover:scale-110 transition-transform duration-500"
+                stroke-width="1.5"
+              ></i>
+              <div class="relative z-10 flex-grow">
+                <div class="flex items-center gap-4 mb-3">
+                  <div
+                    class="w-10 h-10 rounded-full bg-slate-50 border border-slate-100 text-laranja flex items-center justify-center shadow-sm shrink-0"
+                  >
+                    <i
+                      data-lucide="map-pin"
+                      class="h-4 w-4 lg:h-5 lg:w-5"
+                      stroke-width="2"
+                    ></i>
+                  </div>
+                  <h3
+                    class="text-[1.15rem] lg:text-xl font-bold text-petroleo leading-tight"
+                  >
+                    Atuação<br />Regionalizada
+                  </h3>
+                </div>
+                <p
+                  class="text-slate-600 text-sm lg:text-[0.95rem] leading-relaxed"
+                >
+                  Mobilização territorial através da criação de Núcleos Rurais
+                  de Prevenção e Primeira Resposta.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 3: O Comitê -->
+      <div class="slide">
+        <h2 class="title" style="font-size: 3vw">
+          O Comitê: Missão e Finalidade
+        </h2>
+        <h3 class="subtitle">
+          Integração, Prevenção e Resposta Rápida (Art. 1º)
+        </h3>
+
+        <div class="card">
+          <p class="mb-6 font-semibold text-petroleo">
+            Órgão colegiado de caráter consultivo, propositivo, articulador e
+            operacional voltado à redução dos danos causados por incêndios
+            rurais no município.
+          </p>
+          <div class="highlights">
+            <div class="highlight-item">
+              <i class="fa-solid fa-handshake-angle"></i>
+              <div>
+                <strong>Integração Interinstitucional:</strong> Articulação
+                eficaz entre o Poder Público, produtores rurais, entidades e
+                iniciativa privada.
+              </div>
+            </div>
+            <div class="highlight-item">
+              <i class="fa-solid fa-bullseye"></i>
+              <div>
+                <strong>Prevenção e Mitigação:</strong> Foco prioritário em
+                conscientização, diagnósticos e preparo pré-crise.
+              </div>
+            </div>
+            <div class="highlight-item">
+              <i class="fa-solid fa-truck-fast"></i>
+              <div>
+                <strong>Primeira Resposta:</strong> Combate tempestivo e seguro
+                aos focos iniciais nas propriedades.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 3: Estrutura Orgânica -->
+      <div
+        class="slide flex flex-col justify-start pt-8 pb-4 w-full h-full box-border"
+        id="slide-estrutura"
+      >
+        <h2 class="title" style="font-size: 2.5vw">Estrutura Orgânica</h2>
+        <h3 class="subtitle">Organização e Papéis Chave</h3>
+
+        <div class="org-chart">
+          <!-- Level 1 -->
+          <div class="org-box bg-main org-anim-1">Plenário</div>
+          <div class="line-v org-anim-1"></div>
+
+          <!-- Level 2 -->
+          <div class="org-box bg-sec org-anim-2">
+            Coordenação Geral <br /><span class="text-lg font-normal"
+              >Gabinete Vice-Prefeito / Sala do Agro</span
+            >
+          </div>
+          <div class="line-v org-anim-2"></div>
+
+          <!-- Level 3 -->
+          <div class="org-row org-anim-3">
+            <div class="org-box bg-main" style="min-width: 250px">
+              Secretaria-Executiva <br /><span class="text-sm font-normal"
+                >Defesa Civil Municipal</span
+              >
+            </div>
+            <div class="org-box bg-tech" style="min-width: 250px">
+              Coordenação Técnica Operacional <br /><span
+                class="text-sm font-normal"
+                >CBMGO</span
+              >
+            </div>
+          </div>
+          <div class="line-v org-anim-3"></div>
+
+          <!-- Level 4 -->
+          <div class="org-row org-anim-4">
+            <div
+              class="org-box"
+              style="background-color: #475569; min-width: 250px"
+            >
+              Núcleos Rurais de Prevenção
+            </div>
+            <div
+              class="org-box"
+              style="background-color: #475569; min-width: 250px"
+            >
+              CIMAN Municipal
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 4: Núcleos Rurais -->
+      <div
+        class="slide flex flex-col h-full w-full p-8 lg:p-12 bg-slate-50 gap-6 box-border"
+        id="slide-nucleos"
+      >
+        <div class="text-center shrink-0">
+          <h2
+            class="title text-petroleo font-800 leading-tight mb-2"
+            style="font-size: 3vw"
+          >
+            Núcleos Rurais
+          </h2>
+          <h3 class="text-oliva text-lg font-semibold">
+            Princípio da Autoproteção e Mobilização Local (Cap. V)
+          </h3>
+        </div>
+
+        <div
+          class="flex flex-col lg:flex-row flex-1 h-full w-full gap-8 min-h-0"
+        >
+          <!-- Left Column: Visual Context -->
+          <div class="w-full lg:w-[45%] flex flex-col h-full">
+            <div
+              class="flex-1 relative rounded-2xl shadow-xl border-4 border-white overflow-hidden bg-slate-200"
+            >
+              <img
+                src="https://i.ibb.co/PsXqgCwS/Gemini-Generated-Image-jjv26djjv26djjv2.png"
+                alt="Mapa de Regionalização Estratégica - Rio Verde/GO"
+                class="object-cover h-full w-full absolute inset-0"
+                referrerpolicy="no-referrer"
+              />
+            </div>
+            <p
+              class="text-slate-500 text-sm text-center mt-3 font-medium shrink-0"
+            >
+              Mapa de Regionalização Estratégica - Rio Verde/GO
+            </p>
+          </div>
+
+          <!-- Right Column: Content -->
+          <div class="w-full lg:w-[55%] flex flex-col justify-center h-full">
+            <div class="flex flex-col gap-4">
+              <!-- Card 1 -->
+              <div
+                class="nucleos-card bg-white border-l-[6px] border-petroleo rounded-xl p-5 shadow-md flex items-start gap-4 transition-all duration-700 ease-out opacity-0 translate-x-4"
+              >
+                <i
+                  class="fa-solid fa-map-location-dot text-2xl text-petroleo mt-1 shrink-0 w-8 text-center"
+                ></i>
+                <div>
+                  <h3 class="text-xl font-bold text-petroleo mb-1">
+                    Polos Territoriais
+                  </h3>
+                  <p class="text-slate-600 text-sm leading-relaxed">
+                    Unidades organizadas por logística e histórico de risco (Ex:
+                    Lagoa do Bauzinho, São Tomás).
+                  </p>
+                </div>
+              </div>
+
+              <!-- Card 2 -->
+              <div
+                class="nucleos-card bg-white border-l-[6px] border-petroleo rounded-xl p-5 shadow-md flex items-start gap-4 transition-all duration-700 ease-out opacity-0 translate-x-4"
+              >
+                <i
+                  class="fa-solid fa-shield-virus text-2xl text-petroleo mt-1 shrink-0 w-8 text-center"
+                ></i>
+                <div>
+                  <h3 class="text-xl font-bold text-petroleo mb-1">
+                    Autoproteção
+                  </h3>
+                  <p class="text-slate-600 text-sm leading-relaxed">
+                    Foco em monitoramento e combate a focos iniciais sem risco à
+                    integridade física.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Card 3 -->
+              <div
+                class="nucleos-card bg-white border-l-[6px] border-petroleo rounded-xl p-5 shadow-md flex items-start gap-4 transition-all duration-700 ease-out opacity-0 translate-x-4"
+              >
+                <i
+                  class="fa-solid fa-tractor text-2xl text-petroleo mt-1 shrink-0 w-8 text-center"
+                ></i>
+                <div>
+                  <h3 class="text-xl font-bold text-petroleo mb-1">
+                    Recursos Locais
+                  </h3>
+                  <p class="text-slate-600 text-sm leading-relaxed">
+                    Inventário de equipamentos, pontos de água e rotas de acesso
+                    por núcleo.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 5: Produtor Parceiro -->
+      <div
+        class="slide flex flex-col justify-center px-12 py-10 w-full h-full box-border"
+        id="slide-parceiro"
+        style="overflow: hidden"
+      >
+        <div class="max-w-7xl mx-auto w-full flex flex-col h-[85%]">
+          <div class="shrink-0 mb-6">
+            <h2 class="title" style="font-size: 2.8vw; margin-bottom: 0.2rem">
+              Programa "Produtor Parceiro do Fogo Zero"
+            </h2>
+            <h3 class="subtitle text-lg" style="margin-top: 0.5rem">
+              Adesão Voluntária, Certificação e Compromissos
+            </h3>
+          </div>
+
+          <div class="flex gap-8 items-center flex-1 min-h-0">
+            <div
+              class="w-1/3 flex justify-center border-r-[1px] border-slate-200"
+            >
+              <div
+                class="w-48 h-48 lg:w-56 lg:h-56 bg-white rounded-full border-8 border-oliva flex items-center justify-center flex-col outline-double outline-8 outline-offset-4 outline-oliva shadow-xl"
+              >
+                <i
+                  data-lucide="award"
+                  class="text-laranja mb-2 w-16 h-16"
+                  stroke-width="1.5"
+                ></i>
+                <span
+                  class="font-bold text-petroleo text-lg lg:text-xl uppercase tracking-wider"
+                  >Selo</span
+                >
+                <span
+                  class="font-bold text-oliva text-xl lg:text-2xl uppercase tracking-widest mt-1"
+                  >Fogo Zero</span
+                >
+              </div>
+            </div>
+            <div class="w-2/3 flex flex-col justify-center gap-6 pr-8 h-full">
+              <!-- Item 1 -->
+              <div
+                class="parceiro-card bg-white p-5 rounded-2xl border-l-[6px] border-petroleo shadow-md flex items-start gap-4 transition-all duration-500 ease-out opacity-0 translate-y-4 shrink-0"
+              >
+                <div
+                  class="bg-slate-100 p-3 rounded-full text-petroleo flex items-center justify-center shrink-0"
+                >
+                  <i
+                    data-lucide="pen-tool"
+                    class="w-7 h-7"
+                    stroke-width="2"
+                  ></i>
+                </div>
+                <div>
+                  <strong class="text-petroleo text-xl block mb-1"
+                    >Termo de Adesão</strong
+                  >
+                  <p class="text-slate-600 text-[1.1rem] leading-snug">
+                    Acordo formal para integração às ações do Comitê e
+                    fortalecimento da rede de apoio comunitária.
+                  </p>
+                </div>
+              </div>
+              <!-- Item 2 -->
+              <div
+                class="parceiro-card bg-white p-5 rounded-2xl border-l-[6px] border-oliva shadow-md flex items-start gap-4 transition-all duration-500 ease-out opacity-0 translate-y-4 shrink-0"
+              >
+                <div
+                  class="bg-slate-100 p-3 rounded-full text-oliva flex items-center justify-center shrink-0"
+                >
+                  <i data-lucide="map" class="w-7 h-7" stroke-width="2"></i>
+                </div>
+                <div>
+                  <strong class="text-oliva text-xl block mb-1"
+                    >Plano Operativo</strong
+                  >
+                  <p class="text-slate-600 text-[1.1rem] leading-snug">
+                    Planejamento prático para organizar localmente a prevenção,
+                    o monitoramento e a primeira resposta segura.
+                  </p>
+                </div>
+              </div>
+              <!-- Item 3 -->
+              <div
+                class="parceiro-card bg-white p-5 rounded-2xl border-l-[6px] border-laranja shadow-md flex items-start gap-4 transition-all duration-500 ease-out opacity-0 translate-y-4 shrink-0"
+              >
+                <div
+                  class="bg-slate-100 p-3 rounded-full text-laranja flex items-center justify-center shrink-0"
+                >
+                  <i
+                    data-lucide="shield-alert"
+                    class="w-7 h-7"
+                    stroke-width="2"
+                  ></i>
+                </div>
+                <div>
+                  <strong class="text-laranja text-xl block mb-1"
+                    >Obrigações e Conformidade</strong
+                  >
+                  <p class="text-slate-600 text-[1.1rem] leading-snug">
+                    Manutenção de cadastros ativos e compromisso estrito com a
+                    proibição de queimas irregulares.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 6A: Benefícios Diretos e Fomento -->
+      <div
+        class="slide justify-start bg-slate-50 p-8 lg:p-12 w-full h-full"
+        id="slide-beneficios-a"
+        style="justify-content: flex-start !important; padding: 3rem !important"
+      >
+        <div
+          class="max-w-6xl w-full h-full flex flex-col mx-auto box-border overflow-y-auto pb-16"
+        >
+          <div class="flex-none mb-6 mt-0 pt-0">
+            <h2 class="title" style="font-size: 2.8vw; margin-bottom: 0.2rem">
+              Benefícios Diretos ao Produtor (1/3)
+            </h2>
+            <h3 class="subtitle text-lg" style="margin-top: 0.5rem">
+              Incentivos e Suporte Técnico (Art. 1º)
+            </h3>
+          </div>
+
+          <!-- Cards container (3 columns) -->
+          <div class="grid grid-cols-3 auto-rows-max gap-4 flex-1">
+            <!-- Item 1 -->
+            <div
+              class="beneficio-a-card bg-white p-5 rounded-xl border-t-[6px] border-laranja shadow-md flex flex-col transition-all duration-500 ease-out opacity-0 translate-y-4"
+            >
+              <div class="flex items-center gap-3 mb-3">
+                <div
+                  class="bg-laranja/10 p-2.5 rounded-lg text-laranja shrink-0"
+                >
+                  <i data-lucide="award" class="w-6 h-6" stroke-width="1.5"></i>
+                </div>
+                <strong class="text-petroleo text-lg block leading-tight"
+                  >Reconhecimento</strong
+                >
+              </div>
+              <p class="text-slate-600 text-sm leading-relaxed flex-1">
+                Certificação formal e selo "Fogo Zero".
+              </p>
+            </div>
+
+            <!-- Item 2 -->
+            <div
+              class="beneficio-a-card bg-white p-5 rounded-xl border-t-[6px] border-petroleo shadow-md flex flex-col transition-all duration-500 ease-out opacity-0 translate-y-4"
+            >
+              <div class="flex items-center gap-3 mb-3">
+                <div
+                  class="bg-petroleo/10 p-2.5 rounded-lg text-petroleo shrink-0"
+                >
+                  <i
+                    data-lucide="book-open"
+                    class="w-6 h-6"
+                    stroke-width="1.5"
+                  ></i>
+                </div>
+                <strong class="text-petroleo text-lg block leading-tight"
+                  >Prioridade</strong
+                >
+              </div>
+              <p class="text-slate-600 text-sm leading-relaxed flex-1">
+                Preferência em orientações e projetos-piloto.
+              </p>
+            </div>
+
+            <!-- Item 3 -->
+            <div
+              class="beneficio-a-card bg-white p-5 rounded-xl border-t-[6px] border-oliva shadow-md flex flex-col transition-all duration-500 ease-out opacity-0 translate-y-4"
+            >
+              <div class="flex items-center gap-3 mb-3">
+                <div class="bg-oliva/10 p-2.5 rounded-lg text-oliva shrink-0">
+                  <i data-lucide="leaf" class="w-6 h-6" stroke-width="1.5"></i>
+                </div>
+                <strong class="text-petroleo text-lg block leading-tight"
+                  >Programas</strong
+                >
+              </div>
+              <p class="text-slate-600 text-sm leading-relaxed flex-1">
+                Inclusão prioritária em programas municipais e recuperação de
+                áreas.
+              </p>
+            </div>
+
+            <!-- Item 4 -->
+            <div
+              class="beneficio-a-card bg-white p-5 rounded-xl border-t-[6px] border-laranja shadow-md flex flex-col transition-all duration-500 ease-out opacity-0 translate-y-4"
+            >
+              <div class="flex items-center gap-3 mb-3">
+                <div
+                  class="bg-laranja/10 p-2.5 rounded-lg text-laranja shrink-0"
+                >
+                  <i
+                    data-lucide="tractor"
+                    class="w-6 h-6"
+                    stroke-width="1.5"
+                  ></i>
+                </div>
+                <strong class="text-petroleo text-lg block leading-tight"
+                  >Suporte</strong
+                >
+              </div>
+              <p class="text-slate-600 text-sm leading-relaxed flex-1">
+                Apoio com equipamentos, materiais, máquinas e sinalização.
+              </p>
+            </div>
+
+            <!-- Item 5 -->
+            <div
+              class="beneficio-a-card bg-white p-5 rounded-xl border-t-[6px] border-petroleo shadow-md flex flex-col transition-all duration-500 ease-out opacity-0 translate-y-4 col-span-2"
+            >
+              <div class="flex items-center gap-3 mb-3">
+                <div
+                  class="bg-petroleo/10 p-2.5 rounded-lg text-petroleo shrink-0"
+                >
+                  <i
+                    data-lucide="file-check-2"
+                    class="w-6 h-6"
+                    stroke-width="1.5"
+                  ></i>
+                </div>
+                <strong class="text-petroleo text-lg block leading-tight"
+                  >Prova</strong
+                >
+              </div>
+              <p class="text-slate-600 text-sm leading-relaxed flex-1">
+                Uso do certificado perante bancos e seguradoras. Acesso ao
+                Crédito Rural Verde em bancos cooperativos.
+              </p>
+            </div>
+          </div>
+
+          <!-- Note -->
+          <div
+            class="beneficio-a-card mt-auto bg-slate-200 border-l-[4px] border-slate-400 p-3 rounded shadow-sm text-sm text-slate-700 font-medium transition-all duration-500 ease-out opacity-0 translate-y-4 flex-none shrink-0"
+          >
+            Benefícios sujeitos a critérios técnicos e disponibilidade
+            orçamentária.
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 6B: Inovação e Valor Ambiental (NOVO) -->
+      <div
+        class="slide justify-start bg-slate-900 p-8 lg:p-12 w-full h-full text-slate-100"
+        id="slide-beneficios-estrategicos"
+        style="justify-content: flex-start !important; padding: 3rem !important"
+      >
+        <div
+          class="max-w-6xl w-full h-full flex flex-col mx-auto box-border overflow-y-auto pb-16"
+        >
+          <div class="flex-none mb-8">
+            <h2
+              class="title text-slate-50"
+              style="font-size: 2.8vw; margin-bottom: 0.2rem"
+            >
+              Inovação e Valor Ambiental (2/3)
+            </h2>
+            <h3
+              class="subtitle text-oliva-light text-lg"
+              style="margin-top: 0.5rem; color: #a3e635"
+            >
+              Integração com PSA (Lei 14.119/21) e ESG
+            </h3>
+          </div>
+
+          <div class="grid grid-cols-2 gap-6 flex-1 items-start">
+            <!-- Item 1 -->
+            <div
+              class="beneficio-estrategico-card bg-slate-800 p-6 rounded-2xl border-l-[4px] border-green-500 shadow-md flex items-start gap-4 transition-all duration-500 ease-out opacity-0 translate-y-4"
+            >
+              <div
+                class="bg-green-500/20 p-3 rounded-xl text-green-400 shrink-0"
+              >
+                <i data-lucide="coins" class="w-8 h-8" stroke-width="1.5"></i>
+              </div>
+              <div>
+                <strong class="text-slate-100 text-xl block mb-2"
+                  >Monetização (PSA)</strong
+                >
+                <p class="text-slate-400 text-base leading-relaxed">
+                  O manejo integrado é um "Serviço Ambiental". Produtores podem
+                  ser remunerados por evitar emissões e proteger o bioma.
+                </p>
+              </div>
+            </div>
+
+            <!-- Item 2 -->
+            <div
+              class="beneficio-estrategico-card bg-slate-800 p-6 rounded-2xl border-l-[4px] border-blue-400 shadow-md flex items-start gap-4 transition-all duration-500 ease-out opacity-0 translate-y-4"
+            >
+              <div class="bg-blue-400/20 p-3 rounded-xl text-blue-400 shrink-0">
+                <i
+                  data-lucide="trending-up"
+                  class="w-8 h-8"
+                  stroke-width="1.5"
+                ></i>
+              </div>
+              <div>
+                <strong class="text-slate-100 text-xl block mb-2"
+                  >Governança ESG</strong
+                >
+                <p class="text-slate-400 text-base leading-relaxed">
+                  O Comitê gera transparência e segurança para atrair
+                  investimentos verdes e parcerias público-privadas.
+                </p>
+              </div>
+            </div>
+
+            <!-- Item 3 -->
+            <div
+              class="beneficio-estrategico-card bg-slate-800 p-6 rounded-2xl border-l-[4px] border-emerald-400 shadow-md flex items-start gap-4 transition-all duration-500 ease-out opacity-0 translate-y-4"
+            >
+              <div
+                class="bg-emerald-400/20 p-3 rounded-xl text-emerald-400 shrink-0"
+              >
+                <i data-lucide="leaf" class="w-8 h-8" stroke-width="1.5"></i>
+              </div>
+              <div>
+                <strong class="text-slate-100 text-xl block mb-2"
+                  >Ativo Financeiro</strong
+                >
+                <p class="text-slate-400 text-base leading-relaxed">
+                  O Certificado "Fogo Zero" valoriza a propriedade perante
+                  exportadores e bancos sustentáveis.
+                </p>
+              </div>
+            </div>
+
+            <!-- Item 4 -->
+            <div
+              class="beneficio-estrategico-card bg-slate-800 p-6 rounded-2xl border-l-[4px] border-yellow-500 shadow-md flex items-start gap-4 transition-all duration-500 ease-out opacity-0 translate-y-4"
+            >
+              <div
+                class="bg-yellow-500/20 p-3 rounded-xl text-yellow-500 shrink-0"
+              >
+                <i data-lucide="globe" class="w-8 h-8" stroke-width="1.5"></i>
+              </div>
+              <div>
+                <strong class="text-slate-100 text-xl block mb-2"
+                  >Prioridade Federal</strong
+                >
+                <p class="text-slate-400 text-base leading-relaxed">
+                  Municípios com PMIF têm prioridade legal no acesso ao Fundo
+                  Clima e recursos da União.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 6C: Efeitos Administrativos e Jurídicos -->
+      <div
+        class="slide justify-start bg-slate-100 p-8 lg:p-12 w-full h-full"
+        id="slide-beneficios-juridicos"
+        style="justify-content: flex-start !important; padding: 3rem !important"
+      >
+        <div
+          class="max-w-6xl w-full h-full flex flex-col mx-auto box-border overflow-y-auto pb-16"
+        >
+          <div class="flex-none mb-8">
+            <h2 class="title" style="font-size: 2.8vw; margin-bottom: 0.2rem">
+              Proteção e Segurança Jurídica (3/3)
+            </h2>
+            <h3 class="subtitle text-lg" style="margin-top: 0.5rem">
+              Valorização da Boa-fé e Diligência (Art. 2º)
+            </h3>
+          </div>
+
+          <div class="flex flex-row gap-8 flex-1 items-start">
+            <!-- Coluna dos Cards (Esquerda) -->
+            <div class="w-1/2 flex flex-col gap-6">
+              <!-- Item 1 -->
+              <div
+                class="beneficio-b-card bg-white p-6 rounded-2xl border-l-[6px] border-oliva shadow-md flex items-start gap-4 transition-all duration-500 ease-out opacity-0 translate-x-[-1rem]"
+              >
+                <div
+                  class="bg-oliva/10 p-3 rounded-xl text-oliva shrink-0 mt-1"
+                >
+                  <i data-lucide="scale" class="w-8 h-8" stroke-width="1.5"></i>
+                </div>
+                <div>
+                  <strong class="text-petroleo text-xl block mb-2"
+                    >Atenuante Administrativa</strong
+                  >
+                  <p class="text-slate-600 text-lg leading-relaxed">
+                    A adesão regular e o Plano Operativo servem como atenuantes
+                    em sanções ambientais.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Item 2 -->
+              <div
+                class="beneficio-b-card bg-white p-6 rounded-2xl border-l-[6px] border-petroleo shadow-md flex items-start gap-4 transition-all duration-500 ease-out opacity-0 translate-x-[-1rem]"
+              >
+                <div
+                  class="bg-petroleo/10 p-3 rounded-xl text-petroleo shrink-0 mt-1"
+                >
+                  <i
+                    data-lucide="file-text"
+                    class="w-8 h-8"
+                    stroke-width="1.5"
+                  ></i>
+                </div>
+                <div>
+                  <strong class="text-petroleo text-xl block mb-2"
+                    >Prova de Diligência</strong
+                  >
+                  <p class="text-slate-600 text-lg leading-relaxed">
+                    Documentação oficial de boa-fé e prevenção em processos
+                    administrativos.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Coluna de Aviso (Direita) -->
+            <div class="w-1/2 flex flex-col justify-start">
+              <div
+                class="beneficio-b-card h-fit max-h-full overflow-hidden bg-red-50 border-2 border-red-500 rounded-3xl p-10 flex flex-col items-center text-center shadow-lg transition-all duration-500 ease-out opacity-0 scale-95"
+              >
+                <div
+                  class="bg-red-100 p-4 rounded-full text-red-600 mb-6 drop-shadow-sm"
+                >
+                  <i
+                    data-lucide="alert-triangle"
+                    class="w-12 h-12"
+                    stroke-width="1.5"
+                  ></i>
+                </div>
+                <strong
+                  class="text-red-700 text-2xl block mb-4 uppercase tracking-wider"
+                  >Atenção</strong
+                >
+                <p class="text-red-900 text-xl leading-relaxed font-semibold">
+                  A adesão NÃO autoriza queimas nem implica em anistia
+                  automática (§ 1º a 3º).
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 7: CIMAN Municipal -->
+      <div class="slide">
+        <h2 class="title" style="font-size: 3vw">CIMAN Municipal</h2>
+        <h3 class="subtitle">Inteligência, Dados e Monitoramento Contínuo</h3>
+
+        <div class="grid-cards">
+          <div class="grid-card" style="border-color: #6b8e23">
+            <i class="fa-solid fa-satellite-dish" style="color: #6b8e23"></i>
+            <h3>Satélite e Geotecnologia</h3>
+            <p>
+              Adoção de dados meteorológicos, registros de campo e sensoriamento
+              remoto para prevenção avançada.
+            </p>
+          </div>
+          <div class="grid-card" style="border-color: #6b8e23">
+            <i class="fa-solid fa-chart-line" style="color: #6b8e23"></i>
+            <h3>Sala de Situação</h3>
+            <p>
+              Ativação em períodos críticos (estiagem) para suporte à tomada de
+              decisão e consolidação de informações.
+            </p>
+          </div>
+          <div class="grid-card" style="border-color: #6b8e23">
+            <i class="fa-solid fa-tower-cell" style="color: #6b8e23"></i>
+            <h3>Articulação Institucional</h3>
+            <p>
+              Integração operacional rápida com o Corpo de Bombeiros Militar de
+              Goiás e os canais de alerta regionais.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 7: Roadmap 1 -->
+      <div class="slide px-12 py-8">
+        <h2 class="title" style="font-size: 3vw; margin-bottom: 0.5rem">
+          Roadmap de Implementação (1/8)
+        </h2>
+        <h3 class="subtitle" style="margin-bottom: 1.5rem">
+          Fase 1: Formalização e Governança
+        </h3>
+
+        <div
+          class="bg-white rounded-xl overflow-hidden shadow-lg border border-gray-200"
+        >
+          <table class="roadmap-table m-0" style="font-size: 1.4vw">
+            <thead>
+              <tr>
+                <th style="width: 15%">Período</th>
+                <th style="width: 25%">Eixo / Ação principal</th>
+                <th style="width: 45%">Objetivos e Entregas</th>
+                <th style="width: 15%">Responsável</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="font-bold text-petroleo">Até dia 8/5</td>
+                <td>
+                  <strong>Formalização e governança</strong><br />Consolidação
+                  institucional do Comitê
+                </td>
+                <td>
+                  <ul class="list-disc pl-5 leading-relaxed">
+                    <li>
+                      Apresentar a proposta de Criação do Comitê ao Executivo
+                      Municipal
+                    </li>
+                    <li>Publicar o Decreto de criação do Comitê</li>
+                    <li>
+                      Iniciar a indicação dos membros titulares e suplentes
+                    </li>
+                    <li>
+                      Definir preliminarmente os Núcleos Rurais prioritários
+                    </li>
+                    <li>
+                      Branding e Identidade: Criação da marca "Produtor Parceiro
+                      do Fogo Zero" e do selo de certificação
+                    </li>
+                  </ul>
+                </td>
+                <td>
+                  CBMGO <br />
+                  Sala do Agro <br />
+                  Órgãos <br />
+                  Comitê
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Slide 8: Roadmap 2 -->
+      <div class="slide px-12 py-8">
+        <h2 class="title" style="font-size: 3vw; margin-bottom: 0.5rem">
+          Roadmap de Implementação (2/8)
+        </h2>
+        <h3 class="subtitle" style="margin-bottom: 1.5rem">
+          Fase 1: Plenário e Apresentação
+        </h3>
+
+        <div
+          class="bg-white rounded-xl overflow-hidden shadow-lg border border-gray-200"
+        >
+          <table class="roadmap-table m-0" style="font-size: 1.4vw">
+            <thead>
+              <tr>
+                <th style="width: 15%">Período</th>
+                <th style="width: 25%">Eixo / Ação principal</th>
+                <th style="width: 45%">Objetivos e Entregas</th>
+                <th style="width: 15%">Responsável</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="font-bold text-petroleo">Dia 14/5</td>
+                <td>
+                  <strong>Plenário</strong><br />Apresentação do Comitê aos
+                  integrantes
+                </td>
+                <td>
+                  <ul class="list-disc pl-5 leading-relaxed">
+                    <li><strong>1ª Reunião do Comitê</strong></li>
+                    <li>
+                      Apresentação do Decreto de Criação do Comitê e do Programa
+                    </li>
+                    <li>Apresentar o Termo de Adesão ao Programa ao Comitê</li>
+                    <li>
+                      Apresentar o Modelo Simplificado de Plano Local de
+                      Enfrentamento
+                    </li>
+                  </ul>
+                </td>
+                <td>
+                  Sala do Agro <br />
+                  CBMGO
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Slide 9: Roadmap 3 -->
+      <div class="slide px-12 py-8">
+        <h2 class="title" style="font-size: 3vw; margin-bottom: 0.5rem">
+          Roadmap de Implementação (3/8)
+        </h2>
+        <h3 class="subtitle" style="margin-bottom: 1.5rem">
+          Fase 1: Instrumentos de Adesão
+        </h3>
+
+        <div
+          class="bg-white rounded-xl overflow-hidden shadow-lg border border-gray-200"
+        >
+          <table class="roadmap-table m-0" style="font-size: 1.4vw">
+            <thead>
+              <tr>
+                <th style="width: 15%">Período</th>
+                <th style="width: 25%">Eixo / Ação principal</th>
+                <th style="width: 45%">Objetivos e Entregas</th>
+                <th style="width: 15%">Responsável</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="font-bold text-petroleo">Até dia 15/5</td>
+                <td>
+                  <strong>Instrumentos de adesão</strong><br />Estruturação dos
+                  documentos operacionais
+                </td>
+                <td>
+                  <ul class="list-disc pl-5 leading-relaxed">
+                    <li>
+                      Definir fluxo de cadastro de produtores, propriedades e
+                      brigadistas
+                    </li>
+                    <li>
+                      Elaborar ferramenta de gestão dos núcleos rurais e
+                      integrar informações satélite/campo
+                    </li>
+                    <li>
+                      Mapear áreas sensíveis e pontos estratégicos e Criar banco
+                      de dados
+                    </li>
+                    <li>Preparação do Press Release para anúncio da criação</li>
+                    <li>
+                      Campanha de Teaser em redes de WhatsApp focado na
+                      Prevenção
+                    </li>
+                  </ul>
+                </td>
+                <td>
+                  Sala do Agro <br />
+                  Defesa Civil
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Slide 10: Roadmap 4 -->
+      <div class="slide px-12 py-8">
+        <h2 class="title" style="font-size: 3vw; margin-bottom: 0.5rem">
+          Roadmap de Implementação (4/8)
+        </h2>
+        <h3 class="subtitle" style="margin-bottom: 1.5rem">
+          Fase 2: Protocolos Operacionais
+        </h3>
+
+        <div
+          class="bg-white rounded-xl overflow-hidden shadow-lg border border-gray-200"
+        >
+          <table class="roadmap-table m-0" style="font-size: 1.4vw">
+            <thead>
+              <tr>
+                <th style="width: 15%">Período</th>
+                <th style="width: 25%">Eixo / Ação principal</th>
+                <th style="width: 45%">Objetivos e Entregas</th>
+                <th style="width: 15%">Responsável</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="font-bold text-petroleo">Até dia 22/5</td>
+                <td>
+                  <strong>Protocolos operacionais</strong><br />Padronização da
+                  prevenção, alerta e primeira resposta
+                </td>
+                <td>
+                  <ul class="list-disc pl-5 leading-relaxed">
+                    <li>
+                      Elaborar o Protocolo de Primeira Resposta Rural Segura
+                      (foco autoproteção)
+                    </li>
+                    <li>
+                      Criar diretrizes de monitoramento, alerta, comunicação e
+                      acionamento
+                    </li>
+                    <li>
+                      Materiais Educativos: Publicação de infográficos e guias
+                      visuais
+                    </li>
+                    <li>
+                      Elaborar manual (PDF/vídeo) de como preencher o modelo
+                      simplificado
+                    </li>
+                    <li>
+                      Informativo digital explicando os benefícios para quem
+                      aderir
+                    </li>
+                  </ul>
+                </td>
+                <td>
+                  CBMGO <br />
+                  Defesa Civil <br />
+                  Sala do Agro
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Slide 11: Roadmap 5 -->
+      <div class="slide px-12 py-8">
+        <h2 class="title" style="font-size: 3vw; margin-bottom: 0.5rem">
+          Roadmap de Implementação (5/8)
+        </h2>
+        <h3 class="subtitle" style="margin-bottom: 1.5rem">
+          Fase 2: Plenário do PMIF
+        </h3>
+
+        <div
+          class="bg-white rounded-xl overflow-hidden shadow-lg border border-gray-200"
+        >
+          <table class="roadmap-table m-0" style="font-size: 1.4vw">
+            <thead>
+              <tr>
+                <th style="width: 15%">Período</th>
+                <th style="width: 25%">Eixo / Ação principal</th>
+                <th style="width: 45%">Objetivos e Entregas</th>
+                <th style="width: 15%">Responsável</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="font-bold text-petroleo">Dia 28/5</td>
+                <td><strong>Plenário</strong><br />Apresentação do PMIF</td>
+                <td>
+                  <ul class="list-disc pl-5 leading-relaxed">
+                    <li><strong>2ª Reunião do Comitê</strong></li>
+                    <li>
+                      Apresentar a minuta inicial do Plano Municipal de Manejo
+                      Integrado do Fogo (PMIF)
+                    </li>
+                    <li>
+                      Apresentação do trabalho de mapeamento e gestão dos
+                      núcleos rurais
+                    </li>
+                    <li>Definir data da cerimônia oficial de lançamento</li>
+                  </ul>
+                </td>
+                <td>
+                  Sala do Agro <br />
+                  CBMGO <br />
+                  Defesa Civil <br />
+                  Comitê
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Slide 12: Roadmap 6 -->
+      <div class="slide px-12 py-8">
+        <h2 class="title" style="font-size: 3vw; margin-bottom: 0.5rem">
+          Roadmap de Implementação (6/8)
+        </h2>
+        <h3 class="subtitle" style="margin-bottom: 1.5rem">
+          Fase 3: Lançamento e Ativação
+        </h3>
+
+        <div
+          class="bg-white rounded-xl overflow-hidden shadow-lg border border-gray-200"
+        >
+          <table class="roadmap-table m-0" style="font-size: 1.4vw">
+            <thead>
+              <tr>
+                <th style="width: 15%">Período</th>
+                <th style="width: 25%">Eixo / Ação principal</th>
+                <th style="width: 45%">Objetivos e Entregas</th>
+                <th style="width: 15%">Responsável</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="font-bold text-petroleo">Até 29/5</td>
+                <td>
+                  <strong>Lançamento e ativação</strong><br />Validação final e
+                  início da operação assistida
+                </td>
+                <td>
+                  <ul class="list-disc pl-5 leading-relaxed">
+                    <li class="text-laranja font-bold">
+                      Formalizar as primeiras adesões ao Programa
+                    </li>
+                    <li>
+                      Iniciar contato direto para nivelamento com líderes dos
+                      Núcleos Rurais
+                    </li>
+                    <li>Ativar CIMAN Municipal</li>
+                    <li>
+                      Canais de Alerta e Acionamento: Mídias para divulgar
+                      números e fluxos do CIMAN
+                    </li>
+                    <li>
+                      Cerimônia de Lançamento: Cobertura midiática e Entrega de
+                      Kit para primeiros certificados
+                    </li>
+                  </ul>
+                </td>
+                <td>
+                  Sala do Agro <br />
+                  Sindicato Rural <br />
+                  Defesa Civil <br />
+                  CEAGRE
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Slide 13: Roadmap 7 -->
+      <div class="slide px-12 py-8">
+        <h2 class="title" style="font-size: 3vw; margin-bottom: 0.5rem">
+          Roadmap de Implementação (7/8)
+        </h2>
+        <h3 class="subtitle" style="margin-bottom: 1.5rem">
+          Fase 4: Campanhas e Conscientização
+        </h3>
+
+        <div
+          class="bg-white rounded-xl overflow-hidden shadow-lg border border-gray-200"
+        >
+          <table class="roadmap-table m-0" style="font-size: 1.4vw">
+            <thead>
+              <tr>
+                <th style="width: 15%">Período</th>
+                <th style="width: 25%">Eixo / Ação principal</th>
+                <th style="width: 45%">Objetivos e Entregas</th>
+                <th style="width: 15%">Responsável</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="font-bold text-petroleo">1ª Sem. Junho</td>
+                <td>
+                  <strong>Campanhas</strong><br />Conscientização, Prevenção e
+                  Combate a Incêndios
+                </td>
+                <td>
+                  <ul class="list-disc pl-5 leading-relaxed">
+                    <li>
+                      Conteúdo informativo, fiscalização e entrega de
+                      abafadores; Apresentação do PMIF
+                    </li>
+                    <li>
+                      Fórum de Enfrentamento e Oficina de escuta de atores para
+                      construção do PMIF
+                    </li>
+                    <li>Palestras nas escolas do Município</li>
+                    <li>
+                      Validação e aprovação do Plano de Enfrentamento aos
+                      Incêndios (FOMENTO)
+                    </li>
+                  </ul>
+                </td>
+                <td>
+                  Comitê <br />
+                  Defesa Civil <br />
+                  CBMGO
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Slide 14: Roadmap 8 -->
+      <div class="slide px-12 py-8">
+        <h2 class="title" style="font-size: 3vw; margin-bottom: 0.5rem">
+          Roadmap de Implementação (8/8)
+        </h2>
+        <h3 class="subtitle" style="margin-bottom: 1.5rem">
+          Fase 4: Aprovação e Formação
+        </h3>
+
+        <div
+          class="bg-white rounded-xl overflow-hidden shadow-lg border border-gray-200"
+        >
+          <table class="roadmap-table m-0" style="font-size: 1.4vw">
+            <thead>
+              <tr>
+                <th style="width: 15%">Período</th>
+                <th style="width: 25%">Eixo / Ação principal</th>
+                <th style="width: 45%">Objetivos e Entregas</th>
+                <th style="width: 15%">Responsável</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="font-bold text-petroleo">2ª Sem. Junho</td>
+                <td><strong>Plenário: PMIF</strong><br />Aprovação do PMIF</td>
+                <td>
+                  <ul class="list-disc pl-5 leading-relaxed">
+                    <li><strong>3ª Reunião do Comitê</strong></li>
+                    <li>Submeter o Plano Municipal ao Comitê</li>
+                    <li>Dia D Contra o fogo</li>
+                    <li>Formação de brigadistas</li>
+                  </ul>
+                </td>
+                <td>
+                  Sala do Agro <br />
+                  CBMGO <br />
+                  Sindicato Rural <br />
+                  SENAR
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Slide 11: Benefícios -->
+      <!-- Slide Final: Conclusão e Impacto -->
+      <div
+        class="slide flex flex-col justify-center items-center w-full h-full min-h-0 overflow-hidden"
+        id="slide-final"
+        style="padding: 0"
+      >
+        <!-- Background Image -->
+        <div
+          class="absolute inset-0 bg-cover bg-center z-0"
+          style="
+            background-image: url(&quot;https://f.i.uol.com.br/fotografia/2023/12/05/1701809140656f8bf4f3b32_1701809140_3x2_md.jpg&quot;);
+          "
+        ></div>
+
+        <!-- Backdrop Blur and Gradient Overlay -->
+        <div class="absolute inset-0 bg-petroleo/60 z-10"></div>
+
+        <!-- Content -->
+        <div
+          class="relative z-20 flex flex-col w-full h-full p-12 max-w-7xl mx-auto items-center justify-center text-center"
+        >
+          <h1
+            class="text-4xl font-black text-white drop-shadow-[0_5px_15px_rgba(0,0,0,1)] leading-tight mb-6 opacity-0 translate-y-8 transition-all duration-1000 ease-out title-anim"
+          >
+            Rio Verde: Liderando a Nova Era do Manejo do Fogo
+          </h1>
+
+          <h2
+            class="text-xl md:text-3xl text-slate-50 font-semibold drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)] max-w-4xl opacity-0 translate-y-8 transition-all duration-1000 ease-out mt-4 mb-16 title-anim"
+            style="transition-delay: 1000ms"
+          >
+            "Uma política pública que protege o patrimônio, valoriza o produtor
+            e garante o futuro sustentável do nosso agronegócio".
+          </h2>
+
+          <!-- Pillars -->
+          <div
+            class="grid grid-cols-3 gap-6 w-full max-w-5xl opacity-0 transition-opacity duration-1000 ease-out title-anim"
+            style="transition-delay: 1000ms"
+          >
+            <!-- Pillar 1 -->
+            <div
+              class="bg-white/10 backdrop-blur-md border border-white/20 p-6 rounded-2xl shadow-lg flex flex-col items-center"
+            >
+              <div class="bg-white/20 p-4 rounded-full text-white mb-4">
+                <i data-lucide="users" class="w-8 h-8" stroke-width="1.5"></i>
+              </div>
+              <h3 class="text-white text-xl font-bold mb-2">Governança</h3>
+              <p class="text-slate-300 text-sm leading-relaxed text-center">
+                Integração total entre Município, CBMGO e Produtores.
+              </p>
+            </div>
+
+            <!-- Pillar 2 -->
+            <div
+              class="bg-white/10 backdrop-blur-md border border-white/20 p-6 rounded-2xl shadow-lg flex flex-col items-center"
+            >
+              <div class="bg-white/20 p-4 rounded-full text-white mb-4">
+                <i
+                  data-lucide="satellite"
+                  class="w-8 h-8"
+                  stroke-width="1.5"
+                ></i>
+              </div>
+              <h3 class="text-white text-xl font-bold mb-2">Tecnologia</h3>
+              <p class="text-slate-300 text-sm leading-relaxed text-center">
+                Monitoramento via CEAGRE e resposta georreferenciada.
+              </p>
+            </div>
+
+            <!-- Pillar 3 -->
+            <div
+              class="bg-white/10 backdrop-blur-md border border-white/20 p-6 rounded-2xl shadow-lg flex flex-col items-center"
+            >
+              <div class="bg-white/20 p-4 rounded-full text-white mb-4">
+                <i
+                  data-lucide="trending-up"
+                  class="w-8 h-8"
+                  stroke-width="1.5"
+                ></i>
+              </div>
+              <h3 class="text-white text-xl font-bold mb-2">Economia</h3>
+              <p class="text-slate-300 text-sm leading-relaxed text-center">
+                Acesso a recursos de PSA, créditos verdes e ESG.
+              </p>
+            </div>
+          </div>
+
+          <!-- Central Slogan -->
+          <div
+            class="mt-16 w-full py-4 opacity-0 transition-opacity duration-1000 ease-out title-anim"
+            style="transition-delay: 1500ms"
+          >
+            <p
+              class="text-2xl font-black uppercase tracking-widest text-[#FF6D00] drop-shadow-[0_2px_3px_rgba(0,0,0,1)] drop-shadow-[0_0_10px_rgba(0,0,0,0.5)]"
+            >
+              Produção e Proteção Caminhando Juntas.
+            </p>
+          </div>
+        </div>
+
+        <!-- Signature -->
+        <div
+          class="absolute bottom-6 left-8 z-20 opacity-0 transition-opacity duration-1000 ease-out title-anim"
+          style="transition-delay: 2000ms"
+        >
+          <p
+            class="text-white/90 text-xs font-medium italic drop-shadow-[0_1px_3px_rgba(0,0,0,1)]"
+          >
+            Autor: Major Ricardo de Souza Oliveira - CBMGO
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        try {
+          if (window.lucide) {
+            lucide.createIcons();
+          }
+        } catch (e) {
+          console.error("Lucide icons error:", e);
+        }
+
+        const slides = document.querySelectorAll(".slide");
+        const totalSlides = slides.length;
+        let currentSlide = 0;
+        const progressBar = document.getElementById("progress-bar");
+
+        // Sub-slide state for Slide 1 and Slide 2
+        let slide1Step = 0; // 0 to 6
+        let slide2Step = 0; // 0 to 6
+        let slide5Step = 0; // 0 to 3
+        let slide6Step = 0; // 0 to 3
+        let slide7Step = 0; // 0 to 6
+        let slide8Step = 0; // 0 to 4
+        let slide9Step = 0; // 0 to 3
+
+        function updateSlide1Cards() {
+          const slide1 = document.getElementById("slide-cenario");
+          if (!slide1) return;
+          const cards = slide1.querySelectorAll(".cenario-card");
+          cards.forEach((card, index) => {
+            if (index < slide1Step) {
+              card.classList.add("show-card");
+            } else {
+              card.classList.remove("show-card");
+            }
+          });
+          const footer = slide1.querySelector(".cenario-footer");
+          if (footer) {
+            if (slide1Step >= 6) {
+              footer.classList.add("show-card");
+            } else {
+              footer.classList.remove("show-card");
+            }
+          }
+        }
+
+        function updateSlide2Cards() {
+          const slide2 = document.getElementById("slide-justificativa");
+          if (!slide2) return;
+          const cards = slide2.querySelectorAll(".just-card");
+          cards.forEach((card, index) => {
+            if (index < slide2Step) {
+              card.classList.add("show-card");
+            } else {
+              card.classList.remove("show-card");
+            }
+          });
+        }
+
+        function updateSlide5Cards() {
+          const slide5 = document.getElementById("slide-nucleos");
+          if (!slide5) return;
+          const cards = slide5.querySelectorAll(".nucleos-card");
+          cards.forEach((card, index) => {
+            if (index < slide5Step) {
+              card.classList.add("show-card");
+            } else {
+              card.classList.remove("show-card");
+            }
+          });
+        }
+
+        function updateSlide6Cards() {
+          const slide6 = document.getElementById("slide-parceiro");
+          if (!slide6) return;
+          const cards = slide6.querySelectorAll(".parceiro-card");
+          cards.forEach((card, index) => {
+            if (index < slide6Step) {
+              card.classList.add("show-card");
+            } else {
+              card.classList.remove("show-card");
+            }
+          });
+        }
+
+        function updateSlide7Cards() {
+          const slide7 = document.getElementById("slide-beneficios-a");
+          if (!slide7) return;
+          const cards = slide7.querySelectorAll(".beneficio-a-card");
+          cards.forEach((card, index) => {
+            if (index < slide7Step) {
+              card.classList.add("show-card");
+            } else {
+              card.classList.remove("show-card");
+            }
+          });
+        }
+
+        function updateSlide8Cards() {
+          const slide8 = document.getElementById(
+            "slide-beneficios-estrategicos",
+          );
+          if (!slide8) return;
+          const cards = slide8.querySelectorAll(".beneficio-estrategico-card");
+          cards.forEach((card, index) => {
+            if (index < slide8Step) {
+              card.classList.add("show-card");
+            } else {
+              card.classList.remove("show-card");
+            }
+          });
+        }
+
+        function updateSlide9Cards() {
+          const slide9 = document.getElementById("slide-beneficios-juridicos");
+          if (!slide9) return;
+          const cards = slide9.querySelectorAll(".beneficio-b-card");
+          cards.forEach((card, index) => {
+            if (index < slide9Step) {
+              card.classList.add("show-card");
+            } else {
+              card.classList.remove("show-card");
+            }
+          });
+        }
+
+        function updateView() {
+          slides.forEach((slide, index) => {
+            slide.classList.remove("active", "prev");
+            if (index === currentSlide) {
+              slide.classList.add("active");
+            } else if (index < currentSlide) {
+              slide.classList.add("prev");
+            }
+          });
+          progressBar.style.width = `${((currentSlide + 1) / totalSlides) * 100}%`;
+
+          const nextBtn = document.getElementById("next-btn");
+          if (nextBtn) {
+            if (currentSlide === totalSlides - 1) {
+              nextBtn.innerHTML = '<i class="fa-solid fa-rotate-left"></i>';
+              nextBtn.title = "Reiniciar";
+            } else {
+              nextBtn.innerHTML = '<i class="fa-solid fa-arrow-right"></i>';
+              nextBtn.title = "Próximo";
+            }
+          }
+
+          // If we land on a sub-slide slide, update its cards based on direction setup
+          if (currentSlide === 1) updateSlide1Cards();
+          if (currentSlide === 2) updateSlide2Cards();
+          if (currentSlide === 5) updateSlide5Cards();
+          if (currentSlide === 6) updateSlide6Cards();
+          if (currentSlide === 7) updateSlide7Cards();
+          if (currentSlide === 8) updateSlide8Cards();
+          if (currentSlide === 9) updateSlide9Cards();
+
+          const slideSelector = document.getElementById("slide-selector");
+          if (slideSelector) {
+            let newValue = "0";
+            if (currentSlide >= 19) newValue = "19";
+            else if (currentSlide >= 11) newValue = "11";
+            else if (currentSlide >= 10) newValue = "10";
+            else if (currentSlide >= 7) newValue = "7";
+            else if (currentSlide >= 5) newValue = "5";
+            else if (currentSlide >= 4) newValue = "4";
+            else if (currentSlide >= 1) newValue = "1";
+            slideSelector.value = newValue;
+          }
+        }
+
+        function next() {
+          // Intercept for Slide 1
+          if (currentSlide === 1) {
+            if (slide1Step < 6) {
+              slide1Step++;
+              updateSlide1Cards();
+              return; // Stop here, don't advance the actual slide
+            }
+          }
+
+          // Intercept for Slide 2
+          if (currentSlide === 2) {
+            if (slide2Step < 6) {
+              slide2Step++;
+              updateSlide2Cards();
+              return;
+            }
+          }
+
+          // Intercept for Slide 5
+          if (currentSlide === 5) {
+            if (slide5Step < 3) {
+              slide5Step++;
+              updateSlide5Cards();
+              return;
+            }
+          }
+
+          // Intercept for Slide 6
+          if (currentSlide === 6) {
+            if (slide6Step < 3) {
+              slide6Step++;
+              updateSlide6Cards();
+              return;
+            }
+          }
+
+          // Intercept for Slide 7
+          if (currentSlide === 7) {
+            if (slide7Step < 6) {
+              slide7Step++;
+              updateSlide7Cards();
+              return;
+            }
+          }
+
+          // Intercept for Slide 8
+          if (currentSlide === 8) {
+            if (slide8Step < 4) {
+              slide8Step++;
+              updateSlide8Cards();
+              return;
+            }
+          }
+
+          // Intercept for Slide 9
+          if (currentSlide === 9) {
+            if (slide9Step < 3) {
+              slide9Step++;
+              updateSlide9Cards();
+              return;
+            }
+          }
+
+          if (currentSlide < totalSlides - 1) {
+            currentSlide++;
+
+            // Setup initial state when entering new slide going forward
+            if (currentSlide === 1) slide1Step = 0;
+            if (currentSlide === 2) slide2Step = 0;
+            if (currentSlide === 5) slide5Step = 0;
+            if (currentSlide === 6) slide6Step = 0;
+            if (currentSlide === 7) slide7Step = 0;
+            if (currentSlide === 8) slide8Step = 0;
+            if (currentSlide === 9) slide9Step = 0;
+
+            updateView();
+          } else {
+            // Restart presentation
+            currentSlide = 0;
+            updateView();
+          }
+        }
+
+        function prev() {
+          // Intercept for Slide 1 backwards
+          if (currentSlide === 1) {
+            if (slide1Step > 0) {
+              slide1Step--;
+              updateSlide1Cards();
+              return; // Stop here
+            }
+          }
+
+          // Intercept for Slide 2 backwards
+          if (currentSlide === 2) {
+            if (slide2Step > 0) {
+              slide2Step--;
+              updateSlide2Cards();
+              return;
+            }
+          }
+
+          // Intercept for Slide 5 backwards
+          if (currentSlide === 5) {
+            if (slide5Step > 0) {
+              slide5Step--;
+              updateSlide5Cards();
+              return;
+            }
+          }
+
+          // Intercept for Slide 6 backwards
+          if (currentSlide === 6) {
+            if (slide6Step > 0) {
+              slide6Step--;
+              updateSlide6Cards();
+              return;
+            }
+          }
+
+          // Intercept for Slide 7 backwards
+          if (currentSlide === 7) {
+            if (slide7Step > 0) {
+              slide7Step--;
+              updateSlide7Cards();
+              return;
+            }
+          }
+
+          // Intercept for Slide 8 backwards
+          if (currentSlide === 8) {
+            if (slide8Step > 0) {
+              slide8Step--;
+              updateSlide8Cards();
+              return;
+            }
+          }
+
+          // Intercept for Slide 9 backwards
+          if (currentSlide === 9) {
+            if (slide9Step > 0) {
+              slide9Step--;
+              updateSlide9Cards();
+              return;
+            }
+          }
+
+          if (currentSlide > 0) {
+            currentSlide--;
+
+            // Setup state when moving backwards
+            if (currentSlide === 1) slide1Step = 6;
+            if (currentSlide === 2) slide2Step = 6;
+            if (currentSlide === 5) slide5Step = 3;
+            if (currentSlide === 6) slide6Step = 3;
+            if (currentSlide === 7) slide7Step = 6;
+            if (currentSlide === 8) slide8Step = 4;
+            if (currentSlide === 9) slide9Step = 3;
+
+            updateView();
+          }
+        }
+
+        // Click listener for entire document (Presentation Clicker / Mouse click)
+        document.addEventListener("click", (e) => {
+          // Ignore clicks on controls and nav dropdown
+          if (e.target.closest(".controls") || e.target.closest("nav")) return;
+          next();
+        });
+
+        // Keyboard navigation
+        document.addEventListener("keydown", (e) => {
+          if (
+            e.key === "ArrowRight" ||
+            e.key === "Space" ||
+            e.key === "PageDown" ||
+            e.key === "Enter"
+          ) {
+            e.preventDefault();
+            next();
+          } else if (
+            e.key === "ArrowLeft" ||
+            e.key === "PageUp" ||
+            e.key === "Backspace"
+          ) {
+            e.preventDefault();
+            prev();
+          }
+        });
+
+        // Control buttons
+        document.getElementById("next-btn").addEventListener("click", (e) => {
+          e.stopPropagation();
+          next();
+        });
+        document.getElementById("prev-btn").addEventListener("click", (e) => {
+          e.stopPropagation();
+          prev();
+        });
+
+        // Dropdown integration
+        const slideSelector = document.getElementById("slide-selector");
+        if (slideSelector) {
+          slideSelector.addEventListener("change", (e) => {
+            currentSlide = parseInt(e.target.value, 10);
+
+            if (currentSlide === 1) slide1Step = 6;
+            if (currentSlide === 2) slide2Step = 6;
+            if (currentSlide === 5) slide5Step = 3;
+            if (currentSlide === 6) slide6Step = 3;
+            if (currentSlide === 7) slide7Step = 6;
+            if (currentSlide === 8) slide8Step = 4;
+            if (currentSlide === 9) slide9Step = 3;
+
+            updateView();
+          });
+
+          slideSelector.addEventListener("keydown", (e) => {
+            e.stopPropagation();
+          });
+        }
+
+        // Initial view
+        updateView();
+      });
+    </script>
+  </body>
+</html>

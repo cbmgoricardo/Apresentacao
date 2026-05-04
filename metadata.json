@@ -1,0 +1,6 @@
+{
+  "name": "Apresentação Interativa - Comitê de Manejo do Fogo",
+  "description": "Site single-page focado na apresentação ao Comitê Municipal de Manejo Integrado do Fogo de Rio Verde-GO, utilizando Vanilla JS e Tailwind via CDN",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
